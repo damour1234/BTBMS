@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+package-lock.json
+
+# env & secrets
+.env
+.env.local
+frontend/.env
+
+# build output
+frontend/dist/
+backend/dist/
+
+# runtime file-store data (fallback DB) - contains demo data, regenerate anytime
+backend/data/
+
+# logs & misc
+*.log
+.DS_Store
+.vscode/
+.idea/

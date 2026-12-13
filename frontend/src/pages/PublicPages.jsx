@@ -139,7 +139,7 @@ export function ContactPage() {
       <div className="grid2">
         <div className="card">
           <h3>Head Office — Kigali</h3>
-          <p className="muted">KN 3 Road, Kigali, Rwanda<br />📞 <a href="tel:+250795635214">0795635214</a><br />✉️ <a href="mailto:niyongamijejeandamour782@gmail.com">niyongamijejeandamour782@gmail.com</a><br />🕗 Mon–Sun: 05:30 – 21:00</p>
+          <p className="muted">KN 3 Road, Kigali, Rwanda<br />📞 <a href="tel:0786731318">0786731318</a><br />✉️ <a href="mailto:habinezajos@gmail.com">habinezajos@gmail.com</a><br />🕗 Mon–Sun: 05:30 – 21:00</p>
         </div>
         <div className="card">
           <h3>Booking Offices</h3>

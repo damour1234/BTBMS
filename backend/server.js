@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const { createStore } = require('./models/store');
 const { seed, DEMO_PASSWORD } = require('./services/seed');
 const { buildApp } = require('./app');

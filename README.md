@@ -303,12 +303,19 @@ frontend (`frontend/dist`) and the `/api` routes from one process, so
 React Router deep links (`/login`, `/search`, `/admin/...`) work via an
 SPA fallback. No separate static host or `VITE_API_URL` is needed.
 
+**Default platform flow (works everywhere):** the root `package.json` has a
+`postinstall` that installs `backend/` + `frontend/` and builds the frontend,
+and `start` runs `node backend/server.js` directly. So even a host that only
+runs `npm install` + `npm start` at the repo root (ignoring `render.yaml`)
+deploys correctly. If you set custom commands anyway, use:
+Build `npm install` · Start `npm start`.
+
 ### Option A — Render (recommended, uses `render.yaml`)
 
 1. Push this repo to GitHub.
 2. Render → **New + → Web Service** → connect the repo. Render reads
    `render.yaml` automatically:
-   - Build: `npm run install:all && npm run build`
+   - Build: `npm install` (postinstall builds everything)
    - Start: `npm start` · Health check: `/api/health`
    - Env: `NODE_ENV=production`, `DB_MODE=file`, auto-generated `JWT_SECRET`
 3. Deploy. Open the service URL — log in with a demo account
@@ -320,9 +327,10 @@ SPA fallback. No separate static host or `VITE_API_URL` is needed.
 
 ### Option B — Railway / any Node host
 
-Set the same commands manually (root directory = repo root):
+`railway.json` (and `Procfile` for Heroku-style hosts) are included. For a
+manual setup (root directory = repo root):
 
-- Build: `npm run install:all && npm run build`
+- Build: `npm install` (or `npm run install:all && npm run build`)
 - Start: `npm start`
 - Env: `NODE_ENV=production`, `DB_MODE=file`, `JWT_SECRET=<long random string>`
   (the host injects `PORT`; the server binds `0.0.0.0:$PORT`)

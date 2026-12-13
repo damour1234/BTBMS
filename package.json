@@ -1,0 +1,15 @@
+{
+  "name": "btbms",
+  "private": true,
+  "version": "1.0.0",
+  "description": "BTBMS single-service deploy adapter (Render/Railway): installs backend + builds frontend, then runs the API which also serves the built frontend.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix backend start",
+    "test": "npm --prefix backend test"
+  }
+}

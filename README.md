@@ -295,3 +295,47 @@ For Postman: import the endpoints from §7 with `{{base}} = http://localhost:500
 | Login always fails | Use a demo email above with password `123456`, or register a fresh passenger account |
 | Port already in use | Change `PORT` in `backend/.env` (and the Vite proxy target if you also change it) |
 | Stale demo data | Stop backend, delete `backend/data/store.json`, restart (reseeds) |
+
+## 14. Deploying to production
+
+The repo now deploys as a **single service**: Express serves the built
+frontend (`frontend/dist`) and the `/api` routes from one process, so
+React Router deep links (`/login`, `/search`, `/admin/...`) work via an
+SPA fallback. No separate static host or `VITE_API_URL` is needed.
+
+### Option A — Render (recommended, uses `render.yaml`)
+
+1. Push this repo to GitHub.
+2. Render → **New + → Web Service** → connect the repo. Render reads
+   `render.yaml` automatically:
+   - Build: `npm run install:all && npm run build`
+   - Start: `npm start` · Health check: `/api/health`
+   - Env: `NODE_ENV=production`, `DB_MODE=file`, auto-generated `JWT_SECRET`
+3. Deploy. Open the service URL — log in with a demo account
+   (`admin@btbms.rw` / password `123456`).
+
+> Render's free tier has an ephemeral filesystem: demo data in the file
+> store is reseeded on restart/redeploy. Fine for a demo; use MySQL
+> (`DB_MODE=mysql` + hosted MySQL env vars) for persistent production data.
+
+### Option B — Railway / any Node host
+
+Set the same commands manually (root directory = repo root):
+
+- Build: `npm run install:all && npm run build`
+- Start: `npm start`
+- Env: `NODE_ENV=production`, `DB_MODE=file`, `JWT_SECRET=<long random string>`
+  (the host injects `PORT`; the server binds `0.0.0.0:$PORT`)
+
+### Option C — Vercel (frontend only)
+
+`vercel.json` builds `frontend/dist` with an SPA rewrite. The backend must
+be hosted separately (Option A/B) and the frontend built with
+`VITE_API_URL=https://<your-backend-origin>` so API calls reach it.
+
+### Verify a deployment
+
+```bash
+curl https://<your-service>/api/health   # {"success":true,"status":"ok",...}
+# then open https://<your-service>/ in a browser and log in as admin
+```

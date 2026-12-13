@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const fs = require('fs');
+const path = require('path');
 const auth = require('./controllers/authController');
 const buses = require('./controllers/busController');
 const routes = require('./controllers/routeController');
@@ -19,8 +21,10 @@ function buildApp(store) {
   const adminOnly = restrictTo('admin');
   const staff = restrictTo('admin', 'officer');
 
-  app.get('/', (req, res) => res.json({ success: true, name: 'BTBMS API', version: '1.0.0', health: '/api/health' }));
   app.get('/api/health', (req, res) => res.json({ success: true, status: 'ok', dbMode: store.mode, time: new Date().toISOString() }));
+  // GET / serves the API info JSON only when no built frontend exists;
+  // otherwise the SPA (mounted after the API below) handles it. Registered
+  // here without a handler conflict: see the frontend-serving block.
 
   // ---- Auth & users ----
   const api = express.Router();
@@ -89,6 +93,27 @@ function buildApp(store) {
   api.get('/reports/schedules', authGuard, staff, reports.scheduleReport(store));
 
   app.use('/api', api);
+
+  // ---- Serve the built frontend in production (single-service deploy) ----
+  // The frontend build (frontend/dist) is served here so one process can be
+  // deployed on Render/Railway/etc. Set FRONTEND_DIST to override the path.
+  // SPA fallback: non-API GETs that accept HTML get index.html (React Router).
+  const frontendDist = process.env.FRONTEND_DIST
+    ? path.resolve(process.env.FRONTEND_DIST)
+    : path.join(__dirname, '..', 'frontend', 'dist');
+  const frontendIndex = path.join(frontendDist, 'index.html');
+  if (fs.existsSync(frontendIndex)) {
+    app.use(express.static(frontendDist));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api')) return next();
+      if (req.method !== 'GET') return next();
+      const accept = req.get('Accept') || '';
+      if (!accept.includes('text/html') && !accept.includes('*/*')) return next();
+      return res.sendFile(frontendIndex);
+    });
+  } else {
+    app.get('/', (req, res) => res.json({ success: true, name: 'BTBMS API', version: '1.0.0', health: '/api/health' }));
+  }
 
   // 404 + error handler
   app.use((req, res) => res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` }));

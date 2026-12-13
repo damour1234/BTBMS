@@ -11,7 +11,7 @@ async function main() {
   }
   const app = buildApp(store);
   const port = Number(process.env.PORT || 5000);
-  app.listen(port, () => {
+  app.listen(port, '0.0.0.0', () => {
     console.log(`BTBMS backend running on http://localhost:${port} (db: ${store.mode})`);
     console.log('Demo logins: admin@btbms.rw / officer@btbms.rw / passenger@btbms.rw  password: ' + DEMO_PASSWORD);
   });

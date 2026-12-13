@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // In dev, Vite proxies /api to the backend. For production set VITE_API_URL.
-const baseURL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api';
+const baseURL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL.replace(/\/+$/, '')}/api` : '/api';
 
 const api = axios.create({ baseURL, timeout: 20000 });
 

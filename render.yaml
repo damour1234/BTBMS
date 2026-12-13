@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: btbms
+    runtime: node
+    plan: free
+    buildCommand: npm run install:all && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_MODE
+        value: file
+      - key: JWT_SECRET
+        generateValue: true
